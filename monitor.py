@@ -30,6 +30,11 @@ def evidently_report(reference, current, directory):
     )
     snapshot.save_html(str(directory / "evidently.html"))
     (directory / "evidently.json").write_text(snapshot.json(), encoding="utf-8")
+    # The report contains exactly the two columns defined above.
+    for metric in snapshot.dict()["metrics"]:
+        if "DriftedColumnsCount" in metric["metric_name"]:
+            return metric["value"]["count"]
+    raise RuntimeError("В отчёте Evidently отсутствует DriftedColumnsCount")
 
 
 def metrics(f1, floor):
@@ -47,7 +52,9 @@ def write_report(directory, offline):
     result, reference, current = run_experiment()
     directory.mkdir(parents=True, exist_ok=True)
     if not offline:
-        evidently_report(reference, current, directory)
+        count = evidently_report(reference, current, directory)
+        print(f"Evidently: дрейф в {count} из 2 столбцов (age, target)")
+        result["drifted_columns"] = int(count)
 
     result["f1_floor"] = F1_FLOOR
     result["psi_floor"] = PSI_FLOOR

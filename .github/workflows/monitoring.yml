@@ -1,0 +1,26 @@
+name: Проверка мониторинга ДЗ 4
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  monitoring:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Проверить дрифт, F1 и алерт Prometheus
+        run: python3 demo.py
+      - name: Сохранить отчёты
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: monitoring-reports
+          path: artifacts/
+      - name: Показать логи контейнеров
+        if: failure()
+        run: docker compose logs
