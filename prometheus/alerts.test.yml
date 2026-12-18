@@ -1,0 +1,29 @@
+rule_files:
+  - alerts.yml
+evaluation_interval: 5s
+tests:
+  - interval: 5s
+    input_series:
+      - series: 'credit_model_f1{job="credit-monitor",instance="exporter:9101"}'
+        values: '0.821 0.821 0.645 0.645 0.645 0.645 0.821'
+      - series: 'credit_model_f1_floor{job="credit-monitor",instance="exporter:9101"}'
+        values: '0.72+0x6'
+    alert_rule_test:
+      - eval_time: 5s
+        alertname: CreditModelF1Low
+        exp_alerts: []
+      - eval_time: 20s
+        alertname: CreditModelF1Low
+        exp_alerts: []
+      - eval_time: 25s
+        alertname: CreditModelF1Low
+        exp_alerts:
+          - exp_labels:
+              job: credit-monitor
+              instance: exporter:9101
+              severity: warning
+            exp_annotations:
+              summary: Credit risk model F1 is below its threshold
+      - eval_time: 30s
+        alertname: CreditModelF1Low
+        exp_alerts: []

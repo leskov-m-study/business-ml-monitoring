@@ -1,0 +1,10 @@
+groups:
+  - name: credit-monitor
+    rules:
+      - alert: CreditModelF1Low
+        expr: credit_model_f1{job="credit-monitor"} < credit_model_f1_floor{job="credit-monitor"}
+        for: 15s
+        labels:
+          severity: warning
+        annotations:
+          summary: Credit risk model F1 is below its threshold

@@ -1,0 +1,17 @@
+services:
+  exporter:
+    image: python:3.12-slim
+    working_dir: /app
+    command: ["python", "monitor.py", "serve", "--host", "0.0.0.0", "--switch-after", "25"]
+    volumes:
+      - .:/app:ro
+    ports:
+      - "127.0.0.1:9101:9101"
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    depends_on:
+      - exporter
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+    ports:
+      - "127.0.0.1:9090:9090"

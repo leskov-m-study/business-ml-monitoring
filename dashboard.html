@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мониторинг кредитной модели</title>
+<style>
+* {{ box-sizing:border-box }}
+body {{ margin:0; background:#edf2f2; color:#132a29; font:16px/1.5 system-ui,sans-serif }}
+main {{ max-width:1100px; padding:36px 36px 52px; margin:auto }}
+header {{ display:flex; align-items:end; justify-content:space-between; gap:20px; margin-bottom:22px }}
+header span,a {{ color:#356762; font-size:14px }}
+h1,h2,p {{ margin:0 }}
+h1 {{ font-size:clamp(28px,5vw,39px); letter-spacing:-.04em }}
+h2 {{ font-size:24px; letter-spacing:-.025em; margin-bottom:5px }}
+h3 {{ font-size:16px; margin:0 0 8px }}
+section {{ padding:25px 28px; background:#fff; border:1px solid #d5e0df; border-radius:14px; margin:0 0 16px }}
+.muted {{ color:#4f6664 }}
+.cards {{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:17px 0 }}
+.card {{ padding:12px 14px; background:#edf4f3; border-radius:8px }}
+.card strong {{ display:block; font-size:24px }}
+.legend {{ margin:13px 0 4px; display:flex; gap:20px }}
+.legend span::before {{ content:""; display:inline-block; width:.75em; height:.75em; margin-right:6px; background:#32857c; border-radius:2px }}
+.legend span+span::before {{ background:#e27a47 }}
+.chart {{ display:grid; grid-template-columns:repeat(13,1fr); gap:4px; margin-bottom:7px }}
+.bin {{ text-align:center; font-size:12px }}
+.pair {{ height:98px; display:flex; align-items:end; justify-content:center; gap:3px; border-bottom:1px solid #aebfbd }}
+.pair i {{ width:26%; background:#32857c }}
+.pair i+i {{ background:#e27a47 }}
+table {{ width:100%; border-collapse:collapse; text-align:right; margin:12px 0 }}
+td,th {{ padding:7px 8px; border-bottom:1px solid #dce5e4 }}
+td:nth-child(-n+2), th:nth-child(-n+2) {{ text-align:left }}
+th {{ font-size:14px }}
+pre {{ overflow:auto; background:#172e2d; color:#dbf4eb; border-radius:8px; padding:12px 16px; margin:13px 0; font-size:14px }}
+@media(max-width:640px) {{
+  main {{ padding:18px 12px }}
+  header {{ display:block }}
+  section {{ padding:15px; overflow:auto }}
+  .cards {{ grid-template-columns:1fr }}
+}}
+</style>
+</head>
+<body><main>
+<header><h1>Мониторинг кредитной модели</h1>{link}</header>
+<section id="drift">
+<h2>Дрифт данных и меток</h2>
+<p class="muted">Эталон и текущее окно · по {ref[n]} заявок · порог PSI {psi_floor:.2f}</p>
+<div class="cards">
+ <div class="card"><span>Средний возраст</span><strong>{ref[mean_age]:.1f} → {cur[mean_age]:.1f}</strong></div>
+ <div class="card"><span>Доля рискованных заявок</span><strong>{ref[risky_share]:.1%} → {cur[risky_share]:.1%}</strong></div>
+ <div class="card"><span>PSI · возраст / метка</span><strong>{drift[age_psi]:.3f} / {drift[target_psi]:.3f}</strong></div>
+</div>
+<h3>Число заявок по возрасту</h3>
+<div class="legend"><span>Эталон</span><span>Текущее окно</span></div>
+<div class="chart">{bars}</div>
+<p class="muted">На оси — нижняя граница пятилетней группы.</p>
+</section>
+<section id="fairness">
+<h2>Fairness по sex</h2>
+<p class="muted">TPR одобрения — доля одобренных среди фактически надёжных.</p>
+<table>
+<thead><tr><th>Окно</th><th>Группа</th><th>Заявки</th><th>Надёжные</th><th>Одобрение</th><th>TPR одобрения</th></tr></thead>
+<tbody>{fairness}</tbody>
+</table>
+<p class="muted">Текущее окно, female − male: одобрение {approval_gap} · TPR {tpr_gap}.</p>
+</section>
+<section id="quality">
+<h2>F1 рискованного класса</h2>
+<p class="muted">Экспортер отдаёт F1 активного окна. Ниже — проверка выражения алерта на обоих окнах.</p>
+<div class="cards">
+ <div class="card"><span>Эталон · {ref_status}</span><strong>{ref[f1]:.3f}</strong></div>
+ <div class="card"><span>Текущее · {cur_status}</span><strong>{cur[f1]:.3f}</strong></div>
+ <div class="card"><span>Порог F1</span><strong>{floor:.2f}</strong></div>
+</div>
+<pre>credit_model_f1 &lt; credit_model_f1_floor</pre>
+<p class="muted">Правило CreditModelF1Low в Prometheus требует 15 секунд ниже порога.</p>
+</section>
+</main></body></html>
